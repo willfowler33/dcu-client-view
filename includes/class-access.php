@@ -9,10 +9,11 @@ if (!defined('ABSPATH')) {
 class DCU_CV_Access {
     const GROUPS_OPTION = 'dcu_cv_staff_groups';
 
+    /** Per-user setting: 'yes', 'no', or empty to follow role and group. */
+    const USER_META = '_dcu_cv_access';
+
     /** "Sales Team" on decorativeconcreteu.com, same default as DCU HubSpot Sync. */
     const DEFAULT_GROUP = 25633;
-
-    private static $checking = false;
 
     /** LearnDash groups whose members are staff. */
     public static function staff_groups() {
@@ -23,13 +24,28 @@ class DCU_CV_Access {
         return array_values(array_filter(array_map('absint', (array) $saved)));
     }
 
-    /** Administrators and members of a staff group can use the picker. */
+    public static function user_setting($user_id) {
+        $value = get_user_meta((int) $user_id, self::USER_META, true);
+        return in_array($value, ['yes', 'no'], true) ? $value : '';
+    }
+
+    /** Who gets the picker. "Not allowed" on a user beats role and group. */
+    public static function can_use($user_id) {
+        return self::user_setting($user_id) !== 'no' && self::is_staff($user_id);
+    }
+
+    /**
+     * Staff: administrators, staff groups, and anyone set to "Allowed". Staff
+     * accounts can't be opened, even when their own Client View is turned off.
+     */
     public static function is_staff($user_id) {
         $user_id = (int) $user_id;
         if ($user_id <= 0 || !get_userdata($user_id)) {
             return false;
         }
-        $staff = user_can($user_id, 'manage_options') || self::in_staff_group($user_id);
+        $staff = user_can($user_id, 'manage_options')
+            || self::user_setting($user_id) === 'yes'
+            || self::in_staff_group($user_id);
         return (bool) apply_filters('dcu_cv_is_staff', $staff, $user_id);
     }
 
@@ -53,7 +69,7 @@ class DCU_CV_Access {
     public static function can_view($staff_id, $member_id) {
         $staff_id  = (int) $staff_id;
         $member_id = (int) $member_id;
-        if (!$member_id || $staff_id === $member_id || !get_userdata($member_id) || !self::is_staff($staff_id)) {
+        if (!$member_id || $staff_id === $member_id || !get_userdata($member_id) || !self::can_use($staff_id)) {
             return false;
         }
         if (self::is_staff($member_id)) {

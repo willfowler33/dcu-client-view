@@ -40,6 +40,7 @@ class DCU_CV_Settings {
         <div class="wrap">
             <h1>Client View</h1>
             <p>Administrators and the groups checked below get a "View as client" button on the front end. They can open any member who is not staff. Visits are view only and end after 2 hours.</p>
+            <p>To allow or block one person, edit them under <a href="<?php echo esc_url(admin_url('users.php')); ?>">Users</a> and change <strong>Client View</strong>. To change several, check them in the Users list and use Bulk actions. That setting beats the groups below.</p>
             <form method="post" action="options.php">
                 <?php settings_fields('dcu_cv'); ?>
                 <table class="form-table" role="presentation">

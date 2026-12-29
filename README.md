@@ -5,6 +5,10 @@ Lets approved TCP staff pick a member from the front end of decorativeconcreteu.
 ## Install
 Upload the zip under Plugins > Add New > Upload, then activate. No other setup is needed: administrators and the LearnDash "Sales Team" group get the **View as client** button.
 
+## Allow or block one person
+Users > edit the person > **Client View**: follow their role and group, Allowed, or Not allowed. The Users list shows who has it, and Bulk actions can change several people at once. This setting beats the staff groups and applies on the person's next click, even mid-visit.
+
+## Settings
 Change the staff groups, turn on 4Ls feedback, and read the visit log under **Settings > Client View**.
 
 ## How it works
@@ -20,4 +24,4 @@ Change the staff groups, turn on 4Ls feedback, and read the visit log under **Se
 | `dcu_cv_can_view_member` ($allowed, $staff_id, $member_id) | Limit a rep to assigned members |
 | `dcu_cv_allowed_ajax_actions` ($actions) | Allow another admin-ajax action during a visit |
 | `dcu_cv_visit_seconds` ($seconds) | Change the time limit |
-| `dcu_cv_is_staff` ($is_staff, $user_id) | Change who gets the picker |
+| `dcu_cv_is_staff` ($is_staff, $user_id) | Change who counts as staff (staff get the picker and can't be opened) |

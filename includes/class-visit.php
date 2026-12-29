@@ -49,7 +49,7 @@ class DCU_CV_Visit {
         $session = WP_Session_Tokens::get_instance($staff_id)->get($parts['token']);
         $visit   = $session[self::KEY] ?? null;
 
-        if (!DCU_CV_Access::is_staff($staff_id)) {
+        if (!DCU_CV_Access::can_use($staff_id)) {
             // Staff access was removed mid-visit. Clear it so it can't resume later.
             if ($visit) {
                 self::write(null, $staff_id, $parts['token']);
