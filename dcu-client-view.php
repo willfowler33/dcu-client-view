@@ -3,7 +3,7 @@
  * Plugin Name: DCU Client View
  * Plugin URI: https://decorativeconcreteu.com
  * Description: Lets approved TCP staff pick a member from the front end and see DCU as that member, starting at /my-account/, without using wp-admin.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: The Concrete Protector
  * Author URI: https://theconcreteprotector.com
  * License: GPL v2 or later
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DCU_CV_VERSION', '1.1.0');
+define('DCU_CV_VERSION', '1.2.0');
 define('DCU_CV_DIR', plugin_dir_path(__FILE__));
 define('DCU_CV_URL', plugin_dir_url(__FILE__));
 

@@ -9,13 +9,13 @@ if (!defined('ABSPATH')) {
 class DCU_CV_Access {
     const GROUPS_OPTION = 'dcu_cv_staff_groups';
 
-    /** Per-user setting: 'yes', 'no', or empty to follow role and group. */
+    /** 'yes' when an administrator has turned Client View on for this person. */
     const USER_META = '_dcu_cv_access';
 
     /** "Sales Team" on decorativeconcreteu.com, same default as DCU HubSpot Sync. */
     const DEFAULT_GROUP = 25633;
 
-    /** LearnDash groups whose members are staff. */
+    /** LearnDash groups whose members can't be opened. Being in one doesn't give access. */
     public static function staff_groups() {
         $saved = get_option(self::GROUPS_OPTION, null);
         if ($saved === null) {
@@ -24,27 +24,19 @@ class DCU_CV_Access {
         return array_values(array_filter(array_map('absint', (array) $saved)));
     }
 
-    public static function user_setting($user_id) {
-        $value = get_user_meta((int) $user_id, self::USER_META, true);
-        return in_array($value, ['yes', 'no'], true) ? $value : '';
-    }
-
-    /** Who gets the picker. "Not allowed" on a user beats role and group. */
+    /** Off for everyone, administrators included, until it is turned on for them. */
     public static function can_use($user_id) {
-        return self::user_setting($user_id) !== 'no' && self::is_staff($user_id);
+        return get_user_meta((int) $user_id, self::USER_META, true) === 'yes';
     }
 
-    /**
-     * Staff: administrators, staff groups, and anyone set to "Allowed". Staff
-     * accounts can't be opened, even when their own Client View is turned off.
-     */
+    /** Accounts that can't be opened: administrators, staff groups, and anyone with Client View. */
     public static function is_staff($user_id) {
         $user_id = (int) $user_id;
         if ($user_id <= 0 || !get_userdata($user_id)) {
             return false;
         }
         $staff = user_can($user_id, 'manage_options')
-            || self::user_setting($user_id) === 'yes'
+            || self::can_use($user_id)
             || self::in_staff_group($user_id);
         return (bool) apply_filters('dcu_cv_is_staff', $staff, $user_id);
     }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings > Client View: who has access, the 4Ls option, and the visit log.
+ * Settings > Client View: protected staff groups, the 4Ls option, and the visit log.
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -39,19 +39,19 @@ class DCU_CV_Settings {
         ?>
         <div class="wrap">
             <h1>Client View</h1>
-            <p>Administrators and the groups checked below get a "View as client" button on the front end. They can open any member who is not staff. Visits are view only and end after 2 hours.</p>
-            <p>To allow or block one person, edit them under <a href="<?php echo esc_url(admin_url('users.php')); ?>">Users</a> and change <strong>Client View</strong>. To change several, check them in the Users list and use Bulk actions. That setting beats the groups below.</p>
+            <p>Nobody has Client View until you turn it on for them, administrators included. Edit the person under <a href="<?php echo esc_url(admin_url('users.php')); ?>">Users</a> and check <strong>Client View</strong>, or check several people in the Users list and use Bulk actions.</p>
+            <p>People with Client View can open any member who is not staff. Visits are view only and end after 2 hours.</p>
             <form method="post" action="options.php">
                 <?php settings_fields('dcu_cv'); ?>
                 <table class="form-table" role="presentation">
                     <tr>
-                        <th scope="row">Staff groups</th>
+                        <th scope="row">Protected staff groups</th>
                         <td>
                             <input type="hidden" name="<?php echo esc_attr(DCU_CV_Access::GROUPS_OPTION); ?>[]" value="0">
                             <?php foreach ($groups as $g) : ?>
                                 <label style="display:block;margin-bottom:6px"><input type="checkbox" name="<?php echo esc_attr(DCU_CV_Access::GROUPS_OPTION); ?>[]" value="<?php echo (int) $g->ID; ?>" <?php checked(in_array((int) $g->ID, $selected, true)); ?>> <?php echo esc_html($g->post_title); ?></label>
                             <?php endforeach; ?>
-                            <p class="description">Check employee groups only. Everyone in a checked group can open member accounts.</p>
+                            <p class="description">Accounts in a checked group can't be opened in Client View. Checking a group does not give anyone access.</p>
                         </td>
                     </tr>
                     <tr>

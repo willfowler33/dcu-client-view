@@ -1,6 +1,6 @@
 <?php
 /**
- * Allow or block Client View for one person: a field on the user's profile, a
+ * Turn Client View on or off for one person: a checkbox on the user's profile, a
  * column in the Users list, and bulk actions. Administrators only.
  */
 if (!defined('ABSPATH')) {
@@ -8,8 +8,8 @@ if (!defined('ABSPATH')) {
 }
 
 class DCU_CV_User_Access {
-    private const LABELS = ['yes' => 'Allowed', 'no' => 'Not allowed', '' => 'Follow role and group'];
-    private const BULK   = ['dcu_cv_yes' => 'yes', 'dcu_cv_no' => 'no', 'dcu_cv_default' => ''];
+    private const LABELS = ['yes' => 'Allowed', 'no' => 'Not allowed'];
+    private const BULK   = ['dcu_cv_yes' => 'yes', 'dcu_cv_no' => 'no'];
 
     public static function boot() {
         if (!is_admin()) {
@@ -32,10 +32,10 @@ class DCU_CV_User_Access {
     }
 
     private static function set($user_id, $value) {
-        if (!get_userdata($user_id) || DCU_CV_Access::user_setting($user_id) === $value) {
+        if (!get_userdata($user_id) || DCU_CV_Access::can_use($user_id) === ($value === 'yes')) {
             return;
         }
-        if ($value === '') {
+        if ($value === 'no') {
             delete_user_meta($user_id, DCU_CV_Access::USER_META);
         } else {
             update_user_meta($user_id, DCU_CV_Access::USER_META, $value);
@@ -47,19 +47,15 @@ class DCU_CV_User_Access {
         if (!self::allowed()) {
             return;
         }
-        $setting = DCU_CV_Access::user_setting($user->ID);
         ?>
         <h2>Client View</h2>
         <table class="form-table" role="presentation">
             <tr>
-                <th scope="row"><label for="dcu_cv_access">Can view DCU as a client</label></th>
+                <th scope="row">Access</th>
                 <td>
-                    <select name="dcu_cv_access" id="dcu_cv_access">
-                        <?php foreach (['', 'yes', 'no'] as $value) : ?>
-                            <option value="<?php echo esc_attr($value); ?>" <?php selected($setting, $value); ?>><?php echo esc_html(self::LABELS[$value]); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                    <p class="description">Right now this person <strong><?php echo DCU_CV_Access::can_use($user->ID) ? 'can' : 'cannot'; ?></strong> use Client View. Choose Allowed for TCP staff only, because it opens member accounts.</p>
+                    <input type="hidden" name="dcu_cv_access" value="no">
+                    <label for="dcu_cv_access"><input type="checkbox" name="dcu_cv_access" id="dcu_cv_access" value="yes" <?php checked(DCU_CV_Access::can_use($user->ID)); ?>> Allow this person to view DCU as a client</label>
+                    <p class="description">Off by default. Turn it on for TCP staff only, because it opens member accounts.</p>
                 </td>
             </tr>
         </table>
@@ -87,15 +83,13 @@ class DCU_CV_User_Access {
         if ($column !== 'dcu_cv') {
             return $output;
         }
-        $how = DCU_CV_Access::user_setting($user_id) !== '' ? ' (set for this user)' : '';
-        return DCU_CV_Access::can_use($user_id) ? 'Yes' . $how : 'No' . $how;
+        return DCU_CV_Access::can_use($user_id) ? 'Yes' : 'No';
     }
 
     public static function bulk_actions($actions) {
         if (self::allowed()) {
-            $actions['dcu_cv_yes']     = 'Client View: allow';
-            $actions['dcu_cv_no']      = 'Client View: do not allow';
-            $actions['dcu_cv_default'] = 'Client View: follow role and group';
+            $actions['dcu_cv_yes'] = 'Client View: allow';
+            $actions['dcu_cv_no']  = 'Client View: do not allow';
         }
         return $actions;
     }

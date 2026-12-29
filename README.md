@@ -3,13 +3,13 @@
 Lets approved TCP staff pick a member from the front end of decorativeconcreteu.com and see the site as that member, starting at `/my-account/`. No wp-admin needed.
 
 ## Install
-Upload the zip under Plugins > Add New > Upload, then activate. No other setup is needed: administrators and the LearnDash "Sales Team" group get the **View as client** button.
+Upload the zip under Plugins > Add New > Upload, then activate. Nobody has access until you turn it on for them, administrators included.
 
-## Allow or block one person
-Users > edit the person > **Client View**: follow their role and group, Allowed, or Not allowed. The Users list shows who has it, and Bulk actions can change several people at once. This setting beats the staff groups and applies on the person's next click, even mid-visit.
+## Turn it on for a person
+Users > edit the person > check **Client View**. The Users list shows who has it, and Bulk actions can change several people at once. Changes apply on the person's next click, even mid-visit.
 
 ## Settings
-Change the staff groups, turn on 4Ls feedback, and read the visit log under **Settings > Client View**.
+**Settings > Client View** has the protected staff groups (accounts that can't be opened), the 4Ls feedback option, and the visit log.
 
 ## How it works
 - The staff member stays signed in as themselves. The visit is stored on their own login session, and front-end requests from that session run as the member. No login is created for the member.
@@ -24,4 +24,4 @@ Change the staff groups, turn on 4Ls feedback, and read the visit log under **Se
 | `dcu_cv_can_view_member` ($allowed, $staff_id, $member_id) | Limit a rep to assigned members |
 | `dcu_cv_allowed_ajax_actions` ($actions) | Allow another admin-ajax action during a visit |
 | `dcu_cv_visit_seconds` ($seconds) | Change the time limit |
-| `dcu_cv_is_staff` ($is_staff, $user_id) | Change who counts as staff (staff get the picker and can't be opened) |
+| `dcu_cv_is_staff` ($is_staff, $user_id) | Change which accounts count as staff and can't be opened |
