@@ -55,7 +55,7 @@ class DCU_CV_User_Access {
                 <td>
                     <input type="hidden" name="dcu_cv_access" value="no">
                     <label for="dcu_cv_access"><input type="checkbox" name="dcu_cv_access" id="dcu_cv_access" value="yes" <?php checked(DCU_CV_Access::can_use($user->ID)); ?>> Allow this person to view DCU as a client</label>
-                    <p class="description">Off by default. Turn it on for TCP staff only, because it opens member accounts.</p>
+                    <p class="description">Off by default. Turn it on for TCP staff only, because it lets them act as any member.</p>
                 </td>
             </tr>
         </table>

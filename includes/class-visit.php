@@ -8,7 +8,8 @@
  * the member, so signing out, losing staff access, the time limit, or turning
  * this plugin off all end the visit immediately.
  *
- * wp-admin screens and wp-login.php always run as the real staff member.
+ * wp-admin screens and wp-login.php always run as the real staff member, and so do
+ * background requests that a wp-admin screen makes.
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -29,6 +30,8 @@ class DCU_CV_Visit {
         add_action('init', [__CLASS__, 'no_cache'], -9998);
         if (self::active()) {
             add_filter('logout_url', [__CLASS__, 'end_url'], 9999);
+            // Nothing may sign the browser in as the member or sign the staff member out.
+            add_filter('send_auth_cookies', '__return_false', 9999);
             // Don't mark the member as recently active in WooCommerce.
             add_action('init', function () {
                 remove_action('wp', 'wc_current_user_is_active');
@@ -81,7 +84,19 @@ class DCU_CV_Visit {
     }
 
     private static function is_staff_screen() {
-        return (is_admin() && !wp_doing_ajax()) || ($GLOBALS['pagenow'] ?? '') === 'wp-login.php';
+        $page = $GLOBALS['pagenow'] ?? '';
+        if ($page === 'wp-login.php') {
+            return true;
+        }
+        // Member pages post to these wp-admin files and to the REST API too.
+        // The page that sent the request tells the two uses apart.
+        $shared = wp_doing_ajax() || in_array($page, ['admin-post.php', 'async-upload.php'], true);
+        if (is_admin() && !$shared) {
+            return true;
+        }
+        $from = (string) wp_parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_PATH);
+        $rest = strpos($_SERVER['REQUEST_URI'] ?? '', '/' . rest_get_url_prefix() . '/') !== false || isset($_GET['rest_route']);
+        return ($shared || $rest) && strpos($from, '/wp-admin/') !== false;
     }
 
     public static function filter_user($user_id) {

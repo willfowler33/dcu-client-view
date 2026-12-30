@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings > Client View: protected staff groups, the 4Ls option, and the visit log.
+ * Settings > Client View: protected staff groups and the visit log.
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -21,7 +21,6 @@ class DCU_CV_Settings {
                     return array_values(array_filter(array_map('absint', (array) $v)));
                 },
             ]);
-            register_setting('dcu_cv', DCU_CV_Guard::FEEDBACK_OPTION, ['type' => 'boolean', 'sanitize_callback' => 'absint']);
         });
     }
 
@@ -40,7 +39,7 @@ class DCU_CV_Settings {
         <div class="wrap">
             <h1>Client View</h1>
             <p>Nobody has Client View until you turn it on for them, administrators included. Edit the person under <a href="<?php echo esc_url(admin_url('users.php')); ?>">Users</a> and check <strong>Client View</strong>, or check several people in the Users list and use Bulk actions.</p>
-            <p>People with Client View can open any member who is not staff. Visits are view only and end after 2 hours.</p>
+            <p>People with Client View can open any member who is not staff and do anything that member can do, except change their login email or password. Every save is listed below. Visits end after 2 hours.</p>
             <form method="post" action="options.php">
                 <?php settings_fields('dcu_cv'); ?>
                 <table class="form-table" role="presentation">
@@ -53,11 +52,6 @@ class DCU_CV_Settings {
                             <?php endforeach; ?>
                             <p class="description">Accounts in a checked group can't be opened in Client View. Checking a group does not give anyone access.</p>
                         </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">4Ls feedback</th>
-                        <td><label><input type="checkbox" name="<?php echo esc_attr(DCU_CV_Guard::FEEDBACK_OPTION); ?>" value="1" <?php checked(get_option(DCU_CV_Guard::FEEDBACK_OPTION)); ?>> Let staff send 4Ls feedback for the member during a visit</label>
-                            <p class="description">The feedback is saved to the member. The log below shows which staff member sent it.</p></td>
                     </tr>
                 </table>
                 <?php submit_button(); ?>

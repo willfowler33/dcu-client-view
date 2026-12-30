@@ -42,7 +42,7 @@ class DCU_CV_Frontend {
                 <div class="dcu-cv-bar" role="region" aria-label="Client View">
                     <div class="dcu-cv-who">
                         <strong>Viewing as <?php echo esc_html($m['name']); ?></strong>
-                        <span><?php echo esc_html(implode(' | ', array_filter([$m['company'], $m['email'], 'View only']))); ?></span>
+                        <span><?php echo esc_html(implode(' | ', array_filter([$m['company'], $m['email'], 'Changes save to this account']))); ?></span>
                     </div>
                     <div class="dcu-cv-actions">
                         <button type="button" class="dcu-cv-btn" data-dcu-cv-open>Switch client</button>
